@@ -470,7 +470,7 @@ footer a{color:var(--sage)}
     var allDay = !m[4] || (params && /VALUE=DATE(?!-TIME)/i.test(params));
     if (allDay) return { t: new Date(y, mo, d).getTime(), allDay: true };
     var hh = +m[4], mi = +m[5], ss = +m[6];
-    if (m[7]) return { t: Date.UTC(y, mo, d, hh, mi, ss), allDay: false };
+    if (m[7]) return { t: Date.UTC(y, mo, d, hh, mi, ss), allDay: false, utc: true };
     return { t: new Date(y, mo, d, hh, mi, ss).getTime(), allDay: false };
   }
 
@@ -504,25 +504,47 @@ footer a{color:var(--sage)}
       return DAYS[d.replace(/^[-+]?\d+/, "").toUpperCase()];
     }).filter(function (d) { return d !== undefined; }) : null;
 
-    var step = freq === "DAILY" ? DAY * interval : DAY * 7 * interval;
-    var made = 0;
-    // Never walk forever: the board is days wide, so cap the projection.
-    for (var t = ev.start, guard = 0; guard < 800; guard++, t += step) {
-      if (until !== null && t > until) break;
-      if (count !== null && made >= count) break;
-      var occ = [t];
-      if (freq === "WEEKLY" && byday && byday.length) {
-        var weekStart = t - ((new Date(t).getDay() + 7) % 7) * DAY;
-        occ = byday.map(function (d) { return weekStart + d * DAY + (t - new Date(t).setHours(0, 0, 0, 0)); });
+    // Build a repeating pattern of calendar-day offsets from DTSTART. A
+    // weekly pattern may begin before DTSTART, so skip those first-week days.
+    var start = new Date(ev.start);
+    var weekday = ev.utc ? start.getUTCDay() : start.getDay();
+    var period = interval, offsets = [0];
+    if (freq === "WEEKLY") {
+      period = 7 * interval;
+      if (byday && byday.length) {
+        var first = DAYS[(r.WKST || "MO").toUpperCase()];
+        if (first === undefined) first = DAYS.MO;
+        var before = (weekday - first + 7) % 7;
+        offsets = Array.from(new Set(byday)).map(function (d) {
+          return (d - first + 7) % 7 - before;
+        }).sort(function (a, b) { return a - b; });
       }
-      for (var i = 0; i < occ.length; i++) {
-        var s = occ[i], e = s + len;
-        if (s < ev.start) continue;
-        if (until !== null && s > until) continue;
+    } else if (byday && byday.length) {
+      // After seven daily intervals the weekday pattern repeats.
+      period = 7 * interval;
+      offsets = [];
+      for (var j = 0; j < 7; j++) {
+        if (byday.indexOf((weekday + j * interval) % 7) >= 0) offsets.push(j * interval);
+      }
+    }
+    if (!offsets.length) return out;
+
+    // Seek near the board instead of truncating long-running calendars.
+    var cycle = Math.max(0, Math.floor((from - len - ev.start) / DAY / period) - 1);
+    var skipped = offsets.filter(function (n) { return n < 0; }).length;
+    var made = cycle ? cycle * offsets.length - skipped : 0;
+    for (var guard = 0; guard < 800; guard++, cycle++) {
+      for (var i = 0; i < offsets.length; i++) {
+        var days = cycle * period + offsets[i];
+        if (days < 0) continue;
+        if (count !== null && made >= count) return out;
+        var date = new Date(ev.start);
+        var s = ev.utc ? date.setUTCDate(date.getUTCDate() + days)
+                       : date.setDate(date.getDate() + days);
+        if (!isFinite(s) || s >= to || (until !== null && s > until)) return out;
         made++;
-        if (e > from && s < to) out.push({ start: s, end: e, allDay: ev.allDay });
+        if (s + len > from) out.push({ start: s, end: s + len, allDay: ev.allDay });
       }
-      if (t > to + step) break;
     }
     return out;
   }
@@ -554,7 +576,7 @@ footer a{color:var(--sage)}
 
       if (key === "DTSTART") {
         var a = parseWhen(value, params);
-        if (a) { cur.start = a.t; cur.allDay = a.allDay; }
+        if (a) { cur.start = a.t; cur.allDay = a.allDay; cur.utc = a.utc; }
       } else if (key === "DTEND") {
         var b = parseWhen(value, params);
         if (b) cur.end = b.t;
