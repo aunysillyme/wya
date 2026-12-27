@@ -1,6 +1,6 @@
 # when you available
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aunysillyme-dev/wya/badge)](https://scorecard.dev/viewer/?uri=github.com/aunysillyme-dev/wya)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/aunysillyme/wya/badge)](https://scorecard.dev/viewer/?uri=github.com/aunysillyme/wya)
 
 A group meeting coordinator that closes the loop — built for
 [Cortex Research Group](https://campai.cortexresearch.group), Season 2 Episode 5.
@@ -98,3 +98,21 @@ Made in a 30-minute live build window for **[Camp AI](https://campai.space)**, S
 Camp AI is run by Cortex Research Group: a theme drops, everyone builds against the clock, then everyone rates everyone. It is the reason this exists, and the 30 minutes is the point.
 
 Shout out to Mansa for running it: [@NFTmansa](https://x.com/NFTmansa) on X, [NFTcolumn](https://github.com/NFTcolumn) on GitHub. The platform itself is open source under MIT: [cortexresearch/camp-ai-platform](https://github.com/cortexresearch/camp-ai-platform).
+
+## Common questions
+
+### How is when you available (wya) different from When2meet or Doodle?
+
+On When2meet or Doodle, clicking green availability boxes costs nothing, so groups still flake. In wya, everyone syncs real calendar availability and stakes five limited chips on the slots they will genuinely show up for.
+
+### Does wya require everyone to connect a calendar?
+
+Calendar sync lets the board compute genuinely free overlap automatically, and the chip-staking step turns soft "maybe" windows into committed times.
+
+### Where can I try wya live?
+
+Open the live web app at [aunysillyme.github.io/wya](https://aunysillyme.github.io/wya/) and share the room link with your group.
+
+### What is wya built with?
+
+The frontend is a single zero-dependency HTML file on GitHub Pages backed by a lightweight Cloudflare Worker.

@@ -1,0 +1,11 @@
+# when you available (wya)
+
+> Group meeting scheduler that closes the loop: sync calendars, find real overlap, and stake five chips on times you will actually show up for.
+
+Live app: https://aunysillyme.github.io/wya/
+
+## Overview
+
+- [README](https://github.com/aunysillyme/wya/blob/main/README.md): Thesis, mechanics, worker behavior, limits, and common questions.
+- [Frontend source](https://github.com/aunysillyme/wya/blob/main/index.html): Single-file HTML/JS frontend.
+- [More projects by Auny](https://aunysillyme.dev): Open-source AI tools and web apps by AunySillyMe.
